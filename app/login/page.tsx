@@ -50,7 +50,7 @@ export default function LoginPage() {
       </button>
 
       <div className="mt-4 text-center">
-        <p className="text-gray-600">Don't have an account?</p>
+      <p className="text-gray-600">Don&apos;t have an account?</p>
 
         <Link href="/register">
           <button className="mt-2 bg-green-500 text-white px-4 py-2 rounded">

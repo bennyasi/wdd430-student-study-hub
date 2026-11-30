@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { auth } from "@/auth";
 import Navbar from "@/components/Navbar";
