@@ -59,7 +59,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     jwt({ token, user }) {
       if (user) {
-        (token as typeof token & { id?: string }).id = user.id;
+        token.id = user.id;
       }
 
       return token;
@@ -67,8 +67,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
     session({ session, token }) {
       if (session.user && token.id) {
-        (session.user as typeof session.user & { id: string }).id =
-          String(token.id);
+        session.user.id = String(token.id);
       }
 
       return session;
