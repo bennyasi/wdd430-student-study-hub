@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import { auth } from "@/auth";
 import Navbar from "@/components/Navbar";
@@ -14,7 +15,6 @@ export const metadata: Metadata = {
     title: "Student Study Hub",
     description:
       "Create, organize, share, and discover study notes with Student Study Hub.",
-    siteName: "Student Study Hub",
     type: "website",
   },
 };
@@ -30,7 +30,7 @@ export default async function RootLayout({
     <html lang="en">
       <body>
         {session && <Navbar />}
-        <div className="p-4">{children}</div>
+        {children}
       </body>
     </html>
   );

@@ -1,18 +1,31 @@
+
 import Link from "next/link";
 import { auth } from "@/auth";
 
 export default async function Navbar() {
   const session = await auth();
 
-  //  If NOT logged in, show nothing
   if (!session) return null;
 
   return (
-    <nav className="flex justify-between items-center p-4 border-b">
-      {/* LINKS ONLY FOR LOGGED-IN USERS */}
-      <div className="flex gap-4 font-semibold">
-        <Link href="/dashboard">Dashboard</Link>
-        <Link href="/notes">Notes</Link>
+    <nav
+      aria-label="Main navigation"
+      className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-300 bg-white p-4 text-gray-900"
+    >
+      <div className="flex flex-wrap items-center gap-4 font-semibold">
+        <Link
+          href="/dashboard"
+          className="text-gray-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          Dashboard
+        </Link>
+
+        <Link
+          href="/notes"
+          className="text-gray-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          Notes
+        </Link>
       </div>
     </nav>
   );

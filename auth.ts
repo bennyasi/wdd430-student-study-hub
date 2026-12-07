@@ -5,6 +5,8 @@ import { sql } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
+
   providers: [
     Credentials({
       name: "Credentials",
@@ -14,7 +16,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
 
       async authorize(credentials) {
-        const email = String(credentials.email ?? "").trim().toLowerCase();
+        const email = String(credentials.email ?? "")
+          .trim()
+          .toLowerCase();
+
         const password = String(credentials.password ?? "");
 
         if (!email || !password) {
