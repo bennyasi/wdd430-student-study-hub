@@ -9,7 +9,7 @@ import PrimaryButton from "@/components/ui/PrimaryButton";
 import FeedbackMessage from "@/components/ui/FeedbackMessage";
 
 interface Note {
-  _id: string;
+  id: number;
   title: string;
   content: string;
 }
@@ -79,7 +79,7 @@ export default function NotesPage() {
     }
   }
 
-  async function deleteNote(id: string) {
+  async function deleteNote(id: number) {
     const confirmed = confirm("Are you sure you want to delete this note?");
 
     if (!confirmed) return;
@@ -122,7 +122,7 @@ export default function NotesPage() {
     setMessage("");
 
     try {
-      const res = await fetch(`/api/notes/${note._id}`, {
+      const res = await fetch(`/api/notes/${note.id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -260,7 +260,7 @@ export default function NotesPage() {
           <div className="space-y-4">
             {notes.map((note) => (
               <article
-                key={note._id}
+                key={note.id}
                 className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm"
               >
                 <h3 className="text-lg font-bold text-gray-900">
@@ -282,7 +282,7 @@ export default function NotesPage() {
 
                   <PrimaryButton
                     type="button"
-                    onClick={() => deleteNote(note._id)}
+                    onClick={() => deleteNote(note.id)}
                     className="bg-red-800 hover:bg-red-950 focus:outline-red-800"
                   >
                     Delete
