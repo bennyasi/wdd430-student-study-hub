@@ -1,12 +1,7 @@
 
 import Link from "next/link";
-import { auth } from "@/auth";
 
-export default async function Navbar() {
-  const session = await auth();
-
-  if (!session) return null;
-
+export default function Navbar() {
   return (
     <nav
       aria-label="Main navigation"
@@ -22,6 +17,7 @@ export default async function Navbar() {
 
         <Link
           href="/notes"
+          prefetch={false}
           className="text-gray-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           Notes
