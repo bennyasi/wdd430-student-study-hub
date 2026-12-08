@@ -1,8 +1,20 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+
+import PageContainer from "@/components/ui/PageContainer";
+import PageHeading from "@/components/ui/PageHeading";
+import FormField from "@/components/ui/FormField";
+import PrimaryButton from "@/components/ui/PrimaryButton";
+import FeedbackMessage from "@/components/ui/FeedbackMessage";
+
+interface RegisterResponse {
+  message?: string;
+  error?: string;
+}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -10,64 +22,120 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleRegister() {
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      body: JSON.stringify({ name, email, password }),
-    });
+  async function handleRegister(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
 
-    if (!res.ok) {
-      const errorText = await res.text();
-      alert("Error: " + errorText);
-      return;
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        }),
+      });
+
+      const data: RegisterResponse = await res
+        .json()
+        .catch(() => ({}));
+
+      if (!res.ok) {
+        setError(data.error || data.message || "Unable to create your account. Please try again.");
+        return;
+      }
+
+      router.push("/login");
+      router.refresh();
+    } catch {
+      setError("A network error occurred. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const data = await res.json();
-
-    alert(data.message || "Account created successfully");
-
-    router.push("/login");
   }
 
   return (
-    <main className="p-6 max-w-md mx-auto">
-      {/* 👇 BACK BUTTON */}
-      <div className="mb-4">
-        <Link href="/">
-          <button className="text-blue-500 underline">
-            ← Back to Home
-          </button>
+    <PageContainer className="max-w-md">
+      <div className="mb-6">
+        <Link
+          href="/"
+          className="font-semibold text-blue-800 underline hover:text-blue-950"
+        >
+          Back to Home
         </Link>
       </div>
 
-      <h1 className="text-2xl font-bold">Register</h1>
-
-      <input
-        className="border p-2 w-full mt-2"
-        placeholder="Name"
-        onChange={(e) => setName(e.target.value)}
+      <PageHeading
+        title="Create an Account"
+        description="Register to start organizing your study notes."
       />
 
-      <input
-        className="border p-2 w-full mt-2"
-        placeholder="Email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
+      <form onSubmit={handleRegister} className="space-y-4">
+        <FormField
+          id="name"
+          name="name"
+          label="Full name"
+          type="text"
+          autoComplete="name"
+          required
+          maxLength={100}
+          value={name}
+          onChange={setName}
+        />
 
-      <input
-        className="border p-2 w-full mt-2"
-        placeholder="Password"
-        type="password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
+        <FormField
+          id="email"
+          name="email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={setEmail}
+        />
 
-      <button
-        className="bg-green-500 text-white p-2 mt-4 w-full"
-        onClick={handleRegister}
-      >
-        Create Account
-      </button>
-    </main>
+        <FormField
+          id="password"
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          required
+          value={password}
+          onChange={setPassword}
+        />
+
+        {error && (
+          <FeedbackMessage variant="error">
+            {error}
+          </FeedbackMessage>
+        )}
+
+        <PrimaryButton
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full bg-green-800 hover:bg-green-950 focus:outline-green-800"
+        >
+          {isSubmitting ? "Creating Account..." : "Create Account"}
+        </PrimaryButton>
+      </form>
+
+      <p className="mt-6 text-center text-gray-700">
+        Already have an account?{" "}
+        <Link
+          href="/login"
+          className="font-semibold text-blue-800 underline hover:text-blue-950"
+        >
+          Login
+        </Link>
+      </p>
+    </PageContainer>
   );
 }

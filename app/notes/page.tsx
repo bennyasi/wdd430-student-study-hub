@@ -1,7 +1,12 @@
-
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FormEvent } from "react";
+
+import PageContainer from "@/components/ui/PageContainer";
+import PageHeading from "@/components/ui/PageHeading";
+import FormField from "@/components/ui/FormField";
+import PrimaryButton from "@/components/ui/PrimaryButton";
+import FeedbackMessage from "@/components/ui/FeedbackMessage";
 
 interface Note {
   _id: string;
@@ -13,28 +18,37 @@ export default function NotesPage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [notes, setNotes] = useState<Note[]>([]);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
 
   async function loadNotes() {
     try {
       const res = await fetch("/api/notes");
 
       if (!res.ok) {
-        console.error("Failed to load notes");
+        setError("Failed to load notes. Please try again.");
         return;
       }
 
       const data: Note[] = await res.json();
       setNotes(data);
-    } catch (error) {
-      console.error("Error loading notes:", error);
+    } catch {
+      setError("An error occurred while loading your notes.");
     }
   }
 
-  async function createNote() {
+  async function createNote(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+
     if (!title.trim() || !content.trim()) {
-      alert("Please enter a title and content.");
+      setError("Please enter a title and content.");
       return;
     }
+
+    setIsCreating(true);
 
     try {
       const res = await fetch("/api/notes", {
@@ -49,17 +63,19 @@ export default function NotesPage() {
       });
 
       if (!res.ok) {
-        alert("Failed to create note.");
+        setError("Failed to create note. Please try again.");
         return;
       }
 
       setTitle("");
       setContent("");
+      setMessage("Note created successfully.");
 
       await loadNotes();
-    } catch (error) {
-      console.error("Error creating note:", error);
-      alert("An error occurred while creating the note.");
+    } catch {
+      setError("An error occurred while creating the note.");
+    } finally {
+      setIsCreating(false);
     }
   }
 
@@ -68,20 +84,23 @@ export default function NotesPage() {
 
     if (!confirmed) return;
 
+    setError("");
+    setMessage("");
+
     try {
       const res = await fetch(`/api/notes/${id}`, {
         method: "DELETE",
       });
 
       if (!res.ok) {
-        alert("Failed to delete note.");
+        setError("Failed to delete note. Please try again.");
         return;
       }
 
+      setMessage("Note deleted successfully.");
       await loadNotes();
-    } catch (error) {
-      console.error("Error deleting note:", error);
-      alert("An error occurred while deleting the note.");
+    } catch {
+      setError("An error occurred while deleting the note.");
     }
   }
 
@@ -95,9 +114,12 @@ export default function NotesPage() {
     if (newContent === null) return;
 
     if (!newTitle.trim() || !newContent.trim()) {
-      alert("Title and content cannot be empty.");
+      setError("Title and content cannot be empty.");
       return;
     }
+
+    setError("");
+    setMessage("");
 
     try {
       const res = await fetch(`/api/notes/${note._id}`, {
@@ -112,14 +134,14 @@ export default function NotesPage() {
       });
 
       if (!res.ok) {
-        alert("Failed to update note.");
+        setError("Failed to update note. Please try again.");
         return;
       }
 
+      setMessage("Note updated successfully.");
       await loadNotes();
-    } catch (error) {
-      console.error("Error updating note:", error);
-      alert("An error occurred while updating the note.");
+    } catch {
+      setError("An error occurred while updating the note.");
     }
   }
 
@@ -131,7 +153,9 @@ export default function NotesPage() {
         const res = await fetch("/api/notes");
 
         if (!res.ok) {
-          console.error("Failed to load notes");
+          if (!cancelled) {
+            setError("Failed to load notes. Please try again.");
+          }
           return;
         }
 
@@ -140,9 +164,9 @@ export default function NotesPage() {
         if (!cancelled) {
           setNotes(data);
         }
-      } catch (error) {
+      } catch {
         if (!cancelled) {
-          console.error("Error loading notes:", error);
+          setError("An error occurred while loading your notes.");
         }
       }
     }
@@ -155,67 +179,120 @@ export default function NotesPage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <h1 className="text-2xl font-bold">My Notes</h1>
+    <PageContainer className="max-w-3xl">
+      <PageHeading
+        title="My Notes"
+        description="Create, organize, and manage your study notes."
+      />
 
-      {/* Create Note */}
-      <div className="mt-6 rounded border p-4 shadow">
-        <input
-          className="w-full rounded border p-2"
-          placeholder="Title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
+      {error && (
+        <div className="mb-4">
+          <FeedbackMessage variant="error">
+            {error}
+          </FeedbackMessage>
+        </div>
+      )}
 
-        <textarea
-          className="mt-3 w-full rounded border p-2"
-          placeholder="Content"
-          rows={4}
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-        />
+      {message && (
+        <div className="mb-4">
+          <FeedbackMessage variant="success">
+            {message}
+          </FeedbackMessage>
+        </div>
+      )}
 
-        <button
-          className="mt-3 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-          onClick={createNote}
-        >
-          Add Note
-        </button>
-      </div>
+      <section className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm">
+        <h2 className="mb-4 text-xl font-semibold text-gray-900">
+          Create a Note
+        </h2>
 
-      {/* Notes List */}
-      <div className="mt-8">
-        {notes.length === 0 ? (
-          <p className="text-gray-500">You have no notes yet.</p>
-        ) : (
-          notes.map((note) => (
-            <div
-              key={note._id}
-              className="mb-4 rounded border p-4 shadow"
+        <form onSubmit={createNote} className="space-y-4">
+          <FormField
+            id="note-title"
+            name="title"
+            label="Note title"
+            type="text"
+            placeholder="Enter note title"
+            value={title}
+            onChange={setTitle}
+            required
+          />
+
+          <div className="space-y-1">
+            <label
+              htmlFor="note-content"
+              className="block font-semibold text-gray-900"
             >
-              <h2 className="text-lg font-bold">{note.title}</h2>
+              Note content
+            </label>
 
-              <p className="mt-2">{note.content}</p>
+            <textarea
+              id="note-content"
+              name="content"
+              className="w-full rounded border border-gray-500 bg-white p-3 text-gray-900 focus:outline-2 focus:outline-offset-2 focus:outline-blue-800"
+              placeholder="Write your study note"
+              rows={4}
+              value={content}
+              onChange={(event) => setContent(event.target.value)}
+              required
+            />
+          </div>
 
-              <div className="mt-4 flex gap-3">
-                <button
-                  onClick={() => editNote(note)}
-                  className="rounded bg-yellow-500 px-4 py-2 text-white hover:bg-yellow-600"
-                >
-                  Edit
-                </button>
+          <PrimaryButton
+            type="submit"
+            disabled={isCreating}
+          >
+            {isCreating ? "Adding Note..." : "Add Note"}
+          </PrimaryButton>
+        </form>
+      </section>
 
-                <button
-                  onClick={() => deleteNote(note._id)}
-                  className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))
+      <section className="mt-8">
+        <h2 className="mb-4 text-xl font-semibold text-gray-900">
+          Your Notes
+        </h2>
+
+        {notes.length === 0 ? (
+          <p className="text-gray-700">
+            You have no notes yet.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {notes.map((note) => (
+              <article
+                key={note._id}
+                className="rounded-lg border border-gray-300 bg-white p-4 shadow-sm"
+              >
+                <h3 className="text-lg font-bold text-gray-900">
+                  {note.title}
+                </h3>
+
+                <p className="mt-2 whitespace-pre-wrap text-gray-800">
+                  {note.content}
+                </p>
+
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <PrimaryButton
+                    type="button"
+                    onClick={() => editNote(note)}
+                    className="bg-amber-800 hover:bg-amber-950 focus:outline-amber-800"
+                  >
+                    Edit
+                  </PrimaryButton>
+
+                  <PrimaryButton
+                    type="button"
+                    onClick={() => deleteNote(note._id)}
+                    className="bg-red-800 hover:bg-red-950 focus:outline-red-800"
+                  >
+                    Delete
+                  </PrimaryButton>
+                </div>
+              </article>
+            ))}
+          </div>
         )}
-      </div>
-    </main>
+      </section>
+    </PageContainer>
   );
 }

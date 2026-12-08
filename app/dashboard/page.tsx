@@ -2,6 +2,9 @@
 import type { Metadata } from "next";
 import { auth, signOut } from "@/auth";
 import { redirect } from "next/navigation";
+import PageContainer from "@/components/ui/PageContainer";
+import PageHeading from "@/components/ui/PageHeading";
+import PrimaryButton from "@/components/ui/PrimaryButton";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -23,11 +26,12 @@ export default async function DashboardPage() {
   }
 
   return (
-    <main className="p-6">
-      <div className="flex items-center justify-between border-b border-gray-300 pb-4">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Welcome {session.user?.name}
-        </h1>
+    <PageContainer className="max-w-6xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-300 pb-4">
+        <PageHeading
+          title={`Welcome ${session.user?.name ?? "Student"}`}
+          description={session.user?.email ?? ""}
+        />
 
         <form
           action={async () => {
@@ -35,18 +39,14 @@ export default async function DashboardPage() {
             await signOut({ redirectTo: "/" });
           }}
         >
-          <button
+          <PrimaryButton
             type="submit"
-            className="rounded bg-red-800 px-4 py-2 font-medium text-white hover:bg-red-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-900"
+            className="bg-red-800 hover:bg-red-900 focus:outline-gray-900"
           >
             Logout
-          </button>
+          </PrimaryButton>
         </form>
       </div>
-
-      <div className="mt-6">
-        <p className="text-gray-800">{session.user?.email}</p>
-      </div>
-    </main>
+    </PageContainer>
   );
 }

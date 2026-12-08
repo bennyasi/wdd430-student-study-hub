@@ -3,6 +3,10 @@
 
 import { useState, type FormEvent } from "react";
 
+import FormField from "@/components/ui/FormField";
+import PrimaryButton from "@/components/ui/PrimaryButton";
+import FeedbackMessage from "@/components/ui/FeedbackMessage";
+
 interface ProfileFormProps {
   initialName: string;
   email: string;
@@ -65,31 +69,26 @@ export default function ProfileForm({
 
   return (
     <form onSubmit={handleSubmit} className="mt-6 max-w-md space-y-4">
-      <div>
-        <label htmlFor="profile-name" className="mb-1 block font-medium">
-          Name
-        </label>
-        <input
-          id="profile-name"
-          type="text"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          maxLength={100}
-          required
-          className="w-full rounded border border-gray-400 p-3 text-gray-900"
-        />
-      </div>
+      <FormField
+        id="profile-name"
+        name="name"
+        label="Name"
+        type="text"
+        value={name}
+        onChange={setName}
+        maxLength={100}
+        required
+      />
 
       <div>
-        <label htmlFor="profile-email" className="mb-1 block font-medium">
-          Email
-        </label>
-        <input
+        <FormField
           id="profile-email"
+          name="email"
+          label="Email"
           type="email"
           value={email}
           readOnly
-          className="w-full rounded border border-gray-400 bg-gray-100 p-3 text-gray-700"
+          className="bg-gray-100 text-gray-700"
         />
         <p className="mt-1 text-sm text-gray-600">
           Your account email cannot be changed here.
@@ -97,24 +96,20 @@ export default function ProfileForm({
       </div>
 
       {error && (
-        <p role="alert" className="text-sm font-medium text-red-700">
+        <FeedbackMessage variant="error">
           {error}
-        </p>
+        </FeedbackMessage>
       )}
 
       {message && (
-        <p role="status" className="text-sm font-medium text-green-700">
+        <FeedbackMessage variant="success">
           {message}
-        </p>
+        </FeedbackMessage>
       )}
 
-      <button
-        type="submit"
-        disabled={isSaving}
-        className="rounded bg-blue-700 px-5 py-3 font-medium text-white hover:bg-blue-800 disabled:opacity-60"
-      >
+      <PrimaryButton type="submit" disabled={isSaving}>
         {isSaving ? "Saving..." : "Update Profile"}
-      </button>
+      </PrimaryButton>
     </form>
   );
 }

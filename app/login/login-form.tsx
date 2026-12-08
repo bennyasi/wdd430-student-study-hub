@@ -1,8 +1,13 @@
+
 "use client";
 
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import Link from "next/link";
+import PageContainer from "@/components/ui/PageContainer";
+import PageHeading from "@/components/ui/PageHeading";
+import FormField from "@/components/ui/FormField";
+import PrimaryButton from "@/components/ui/PrimaryButton";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
@@ -21,65 +26,47 @@ export default function LoginForm() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-6">
+    <PageContainer className="max-w-md">
       <div className="mb-6">
         <Link
           href="/"
           className="font-semibold text-blue-800 underline hover:text-blue-950"
         >
-          &larr; Back to Home
+          Back to Home
         </Link>
       </div>
 
-      <h1 className="text-2xl font-bold">Login</h1>
+      <PageHeading
+        title="Login"
+        description="Sign in to access your study hub."
+      />
 
-      <form onSubmit={handleLogin}>
-        <div className="mt-4">
-          <label
-            htmlFor="email"
-            className="mb-1 block font-semibold"
-          >
-            Email address
-          </label>
+      <form onSubmit={handleLogin} className="space-y-4">
+        <FormField
+          id="email"
+          name="email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={setEmail}
+        />
 
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded border border-gray-500 bg-white p-3 text-gray-900 focus:outline-2 focus:outline-blue-800"
-          />
-        </div>
+        <FormField
+          id="password"
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={setPassword}
+        />
 
-        <div className="mt-4">
-          <label
-            htmlFor="password"
-            className="mb-1 block font-semibold"
-          >
-            Password
-          </label>
-
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded border border-gray-500 bg-white p-3 text-gray-900 focus:outline-2 focus:outline-blue-800"
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="mt-5 w-full rounded bg-blue-800 p-3 font-semibold text-white hover:bg-blue-950 focus:outline-2 focus:outline-offset-2 focus:outline-blue-800"
-        >
+        <PrimaryButton type="submit" className="mt-2 w-full">
           Login
-        </button>
+        </PrimaryButton>
       </form>
 
       <div className="mt-6 text-center">
@@ -94,6 +81,6 @@ export default function LoginForm() {
           Register
         </Link>
       </div>
-    </main>
+    </PageContainer>
   );
 }
