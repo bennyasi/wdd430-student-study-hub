@@ -1,16 +1,50 @@
-export default function ProfilePage() {
+
+import type { Metadata } from "next";
+import { auth } from "@/auth";
+import { sql } from "@/lib/db";
+import { redirect } from "next/navigation";
+import ProfileForm from "./profile-form";
+
+export const metadata: Metadata = {
+  title: "Profile",
+  description: "View and update your Student Study Hub profile.",
+};
+
+export default async function ProfilePage() {
+  const session = await auth();
+  const email = session?.user?.email;
+
+  if (!email) {
+    redirect("/login");
+  }
+
+  const users = await sql`
+    SELECT name, email
+    FROM users
+    WHERE email = ${email}
+    LIMIT 1
+  `;
+
+  const user = users[0];
+
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
-    <main className="p-6 max-w-md">
-      <h1 className="text-2xl font-bold">Profile</h1>
+    <main className="mx-auto max-w-3xl p-6">
+      <h1 className="text-2xl font-bold text-gray-900">
+        My Profile
+      </h1>
 
-      <div className="mt-4 space-y-3">
-        <input className="border p-2 w-full" placeholder="Name" />
-        <input className="border p-2 w-full" placeholder="Email" />
+      <p className="mt-2 text-gray-700">
+        View and update your account information.
+      </p>
 
-        <button className="bg-blue-500 text-white p-2 w-full">
-          Update Profile
-        </button>
-      </div>
+      <ProfileForm
+        initialName={String(user.name)}
+        email={String(user.email)}
+      />
     </main>
   );
 }
