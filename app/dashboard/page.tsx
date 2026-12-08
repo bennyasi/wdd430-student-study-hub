@@ -24,8 +24,8 @@ export default async function DashboardPage() {
 
   return (
     <main className="p-6">
-      <div className="flex items-center justify-between border-b pb-4">
-        <h1 className="text-2xl font-bold">
+      <div className="flex items-center justify-between border-b border-gray-300 pb-4">
+        <h1 className="text-2xl font-bold text-gray-900">
           Welcome {session.user?.name}
         </h1>
 
@@ -37,7 +37,7 @@ export default async function DashboardPage() {
         >
           <button
             type="submit"
-            className="rounded bg-red-500 px-4 py-2 text-white"
+            className="rounded bg-red-800 px-4 py-2 font-medium text-white hover:bg-red-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-900"
           >
             Logout
           </button>
@@ -45,7 +45,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mt-6">
-        <p className="text-gray-600">{session.user?.email}</p>
+        <p className="text-gray-800">{session.user?.email}</p>
       </div>
     </main>
   );
