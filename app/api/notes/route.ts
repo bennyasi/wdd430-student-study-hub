@@ -2,13 +2,15 @@
 import { sql } from "@/lib/db";
 import { auth } from "@/auth";
 
-// GET all notes for the logged-in user
 export async function GET() {
   try {
     const session = await auth();
 
     if (!session?.user?.email) {
-      return Response.json([], { status: 200 });
+      return Response.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
     }
 
     const notes = await sql`
@@ -29,8 +31,7 @@ export async function GET() {
   }
 }
 
-// CREATE a new note
-export async function POST(req: Request) {
+export async function POST(request: Request) {
   try {
     const session = await auth();
 
@@ -41,7 +42,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const { title, content } = await req.json();
+    const body = await request.json();
+
+    const title =
+      typeof body.title === "string" ? body.title.trim() : "";
+
+    const content =
+      typeof body.content === "string" ? body.content.trim() : "";
 
     if (!title) {
       return Response.json(
@@ -52,7 +59,7 @@ export async function POST(req: Request) {
 
     const notes = await sql`
       INSERT INTO notes (title, content, user_id)
-      VALUES (${title}, ${content ?? ""}, ${session.user.email})
+      VALUES (${title}, ${content}, ${session.user.email})
       RETURNING *
     `;
 

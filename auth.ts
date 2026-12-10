@@ -5,6 +5,8 @@ import { sql } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
+
   providers: [
     Credentials({
       name: "Credentials",
@@ -14,8 +16,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
 
       async authorize(credentials) {
-        const email = credentials.email as string;
-        const password = credentials.password as string;
+        const email = String(credentials.email ?? "")
+          .trim()
+          .toLowerCase();
+
+        const password = String(credentials.password ?? "");
 
         if (!email || !password) {
           return null;
@@ -36,7 +41,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const isValid = await bcrypt.compare(
           password,
-          user.password as string
+          String(user.password)
         );
 
         if (!isValid) {
@@ -45,8 +50,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         return {
           id: String(user.id),
-          name: user.name as string,
-          email: user.email as string,
+          name: String(user.name),
+          email: String(user.email),
         };
       },
     }),
@@ -54,5 +59,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
   session: {
     strategy: "jwt",
+  },
+
+  callbacks: {
+    jwt({ token, user }) {
+      if (user) {
+        token.id = user.id;
+      }
+
+      return token;
+    },
+
+    session({ session, token }) {
+      if (session.user && token.id) {
+        session.user.id = String(token.id);
+      }
+
+      return session;
+    },
   },
 });
